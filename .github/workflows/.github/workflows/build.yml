@@ -1,0 +1,19 @@
+name: Build ESP8266
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v1
+      - run: |
+          arduino-cli config init
+          arduino-cli config set board_manager.additional_urls https://esp8266.com
+          arduino-cli core update-index
+          arduino-cli core install esp8266:esp8266
+          arduino-cli lib install "Adafruit SSD1306" "Adafruit GFX Library" "WebSockets"
+          arduino-cli compile --fqbn esp8266:esp8266:nodemcuv2 --output-dir ./build ./retro_hub
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: build/*.bin
